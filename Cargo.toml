@@ -1,0 +1,22 @@
+[package]
+name = "healpixrs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.87"
+description = "A dependency-free Rust implementation of the HEALPix spherical pixelization scheme"
+license = "MIT OR Apache-2.0"
+authors = ["Dar Dahlen"]
+readme = "readme.md"
+keywords = ["healpix", "astronomy", "spherical", "pixelization", "cosmology"]
+categories = ["science", "algorithms", "mathematics"]
+
+[features]
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.24", features = ["extension-module"], optional = true }
+
+[lib]
+# When the "python" feature is active, maturin builds a cdylib.
+# Otherwise the crate is a normal rlib.
+crate-type = ["lib"]
