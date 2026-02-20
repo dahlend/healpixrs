@@ -282,8 +282,20 @@ fn refine_polygon_cell(
     let edges_cross = cell_edges_intersect_polygon(&corners, polygon);
 
     if !center_inside && !edges_cross {
-        // Cell is fully outside the polygon.
-        return;
+        // Check if the polygon is entirely contained within this cell.
+        // This happens when the polygon is smaller than the cell — none of the
+        // cell corners are inside the polygon, no edges cross, and the cell
+        // center is not inside the polygon, yet the polygon sits inside the
+        // cell. Detect this by checking if any polygon vertex maps to this
+        // cell's pixel index at the current depth.
+        let nside = 1u64 << depth as u32;
+        let polygon_inside_cell = polygon
+            .vertices()
+            .iter()
+            .any(|v| ang2pix_nest(nside, depth, *v) == hash);
+        if !polygon_inside_cell {
+            return;
+        }
     }
 
     // Partial overlap (or cell entirely inside polygon).

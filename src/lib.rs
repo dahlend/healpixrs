@@ -648,4 +648,53 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn query_polygon_small_polygon_inside_cell() {
+        // A polygon much smaller than a single cell should still return at
+        // least the pixel containing it. This tests the case where the polygon
+        // is entirely contained within one cell -- no cell corners are inside
+        // the polygon and no edges cross.
+        let hp = Nested::at_depth(10).unwrap();
+        // ~10 arcmin box near RA=80°, Dec=+1° (galactic plane)
+        let poly = SphericalPolygon::new(vec![
+            Pointing::from_lonlat(79.917, 0.917).unwrap(),
+            Pointing::from_lonlat(80.083, 0.917).unwrap(),
+            Pointing::from_lonlat(80.083, 1.083).unwrap(),
+            Pointing::from_lonlat(79.917, 1.083).unwrap(),
+        ])
+        .unwrap();
+        let result = hp.query_polygon(&poly);
+        assert!(
+            !result.is_empty(),
+            "small polygon inside a single cell should return pixels"
+        );
+
+        // Every polygon vertex's containing pixel must appear
+        for v in poly.vertices() {
+            let pix = hp.ang2pix(*v);
+            assert!(
+                result.contains(&pix),
+                "pixel {pix} containing polygon vertex missing from result"
+            );
+        }
+    }
+
+    #[test]
+    fn query_polygon_tiny_polygon_at_depth2() {
+        // Even at low depth, a small polygon must be found.
+        let hp = Nested::at_depth(2).unwrap();
+        let poly = SphericalPolygon::new(vec![
+            Pointing::from_lonlat(79.917, 0.917).unwrap(),
+            Pointing::from_lonlat(80.083, 0.917).unwrap(),
+            Pointing::from_lonlat(80.083, 1.083).unwrap(),
+            Pointing::from_lonlat(79.917, 1.083).unwrap(),
+        ])
+        .unwrap();
+        let result = hp.query_polygon(&poly);
+        assert!(
+            !result.is_empty(),
+            "small polygon should return pixels even at low depth"
+        );
+    }
 }
