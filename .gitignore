@@ -1,3 +1,4 @@
 /target
 
 *.lock
+.pytest_cache

@@ -7,6 +7,7 @@ description = "A dependency-free Rust implementation of the HEALPix spherical pi
 license = "MIT OR Apache-2.0"
 authors = ["Dar Dahlen"]
 readme = "readme.md"
+repository = "https://github.com/dahlend/healpixrs"
 keywords = ["healpix", "astronomy", "spherical", "pixelization", "cosmology"]
 categories = ["science", "algorithms", "mathematics"]
 
